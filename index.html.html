@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<head>
+<meta charset="UTF-8" />
+<title>Вивчення слів</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+  body { 
+    font-family: Arial; 
+    background: linear-gradient(135deg, #ffb6d9, #ffe6f2);
+  }
+  .card { padding: 20px; border: 1px solid #000; width: 200px; margin-bottom: 10px; cursor: pointer; }
+  #modal { display: none; position: fixed; top: 50%; left:50%; transform: translate(-50%, -50%);
+           background: #fff; padding: 20px; border: 2px solid #000; }
+</style>
+</head>
+<body>
+
+<h2>Вивчення іноземних слів</h2>
+
+<div class="card" id="word">_слово_</div>
+<br>
+<input type="text" id="translation" placeholder="Переклад" />
+<button id="check">Перевірити</button>
+
+<p>Попередній крок: <span id="step">0</span>/10</p>
+<p>Вірних: <span id="correct">0</span></p>
+<p>Невірних: <span id="wrong">0</span></p>
+
+<div id="modal">
+  <h3>Ваш рівень знань мови</h3>
+  <p id="level"></p>
+  <button id="close">Закрити</button>
+</div>
+
+<script>
+$(document).ready(function() {
+  const words = [
+    { en: "apple", ua: "яблуко" },
+    { en: "book", ua: "книга" },
+    { en: "house", ua: "дім" },
+    { en: "dog", ua: "ґавка" },
+    { en: "car", ua: "автомобіль" },
+    { en: "water", ua: "вода" },
+    { en: "school", ua: "школа" },
+    { en: "bread", ua: "хліб" },
+    { en: "milk", ua: "молоко" },
+    { en: "sun", ua: "сонце" }
+  ];
+
+  let wordsRemaining = [...words];
+  let step = 0;
+  let correctCount = 0;
+  let wrongCount = 0;
+
+  $('#step').text(step);
+  $('#correct').text(correctCount);
+  $('#wrong').text(wrongCount);
+
+  function showNextWord() {
+    if (wordsRemaining.length === 0) {
+      alert("Всі слова закінчені!"); 
+      показатиРівень();
+      return;
+    }
+    const randIndex = Math.floor(Math.random() * wordsRemaining.length);
+    const currentWord = wordsRemaining.splice(randIndex, 1)[0];
+    $('#word').text(currentWord.en);
+    $('#translation').val('');
+    $('#word').data('correct', currentWord.ua);
+    step++;
+    $('#step').text(step);
+  }
+
+  showNextWord();
+
+  $('#check').click(function() {
+    const відпов = $('#translation').val().trim().toLowerCase();
+    const правильна = $('#word').data('correct').toLowerCase();
+    if (відпов === правильна) {
+      correctCount++;
+      $('#correct').text(correctCount);
+    } else {
+      wrongCount++;
+      $('#wrong').text(wrongCount);
+    }
+    showNextWord();
+  });
+
+  function показатиРівень() {
+    let рівень;
+    const співвідношення = correctCount / step;
+    if (співвідношення >= 0.9) рівень = "Ви знаєте майже все!";
+    else if (співвідношення >= 0.7) рівень = "Рівень середній.";
+    else рівень = "Вам потрібно більше практики.";
+    $('#level').text(рівень);
+    $('#modal').show();
+  }
+
+  $('#close').click(function() {
+    $('#modal').hide();
+  });
+});
+</script>
+
+</body>
+</html>
